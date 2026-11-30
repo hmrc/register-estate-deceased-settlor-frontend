@@ -14,7 +14,7 @@
  * limitations under the License.
  *@
 
-@import controllers.routes._
+@import controllers.routes.*
 @import utils.InputOption
 @import config.FrontendAppConfig
 @import views.html.components.{ErrorSummary, InternationalAddress, SubmitButton, Link}
@@ -29,14 +29,14 @@
     link: Link
 )
 
-@(form: Form[_], countryOptions: Seq[InputOption], name: String)(implicit request: RequestHeader, messages: Messages)
+@(form: Form[?], countryOptions: Seq[InputOption], name: String)(using request: RequestHeader, messages: Messages)
 
 @main_template(
     title = s"${errorPrefix(form)}${messages("deceasedSettlor.nonUkAddress.title")}",
     showBackLink = true
 ) {
 
-    @formHelper(action = NonUkAddressController.onSubmit(), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.routes.NonUkAddressController.onSubmit(), Symbol("autoComplete") -> "off") {
 
         @errorSummary(form.errors)
 

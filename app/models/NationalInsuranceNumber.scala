@@ -21,5 +21,5 @@ import play.api.libs.json.{Format, Json}
 case class NationalInsuranceNumber(nino: String)
 
 object NationalInsuranceNumber {
-  implicit val format: Format[NationalInsuranceNumber] = Json.format[NationalInsuranceNumber]
+  given format: Format[NationalInsuranceNumber] = Json.format[NationalInsuranceNumber]
 }

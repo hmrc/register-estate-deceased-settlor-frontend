@@ -28,9 +28,9 @@ import java.time.LocalDate
 
 class AnswerRowConverter @Inject() (checkAnswersFormatters: CheckAnswersFormatters) {
 
-  def bind(userAnswers: UserAnswers, name: String)(implicit messages: Messages): Bound = new Bound(userAnswers, name)
+  def bind(userAnswers: UserAnswers, name: String)(using messages: Messages): Bound = new Bound(userAnswers, name)
 
-  class Bound(userAnswers: UserAnswers, name: String)(implicit messages: Messages) {
+  class Bound(userAnswers: UserAnswers, name: String)(using messages: Messages) {
 
     def nameQuestion(query: Gettable[Name], labelKey: String, changeUrl: Option[String]): Option[AnswerRow] = {
       val format = (x: Name) => HtmlFormat.escape(x.displayFullName)
@@ -49,13 +49,13 @@ class AnswerRowConverter @Inject() (checkAnswersFormatters: CheckAnswersFormatte
     def ninoQuestion(query: Gettable[String], labelKey: String, changeUrl: Option[String]): Option[AnswerRow] =
       question(query, labelKey, checkAnswersFormatters.formatNino, changeUrl)
 
-    def addressQuestion[T <: Address](query: Gettable[T], labelKey: String, changeUrl: Option[String])(implicit
+    def addressQuestion[T <: Address](query: Gettable[T], labelKey: String, changeUrl: Option[String])(using
       messages: Messages,
       reads: Reads[T]
     ): Option[AnswerRow] =
       question(query, labelKey, checkAnswersFormatters.formatAddress, changeUrl)
 
-    private def question[T](query: Gettable[T], labelKey: String, format: T => Html, changeUrl: Option[String])(implicit
+    private def question[T](query: Gettable[T], labelKey: String, format: T => Html, changeUrl: Option[String])(using
       rds: Reads[T]
     ): Option[AnswerRow] =
       userAnswers.get(query) map { x =>

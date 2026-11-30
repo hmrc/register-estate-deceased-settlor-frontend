@@ -24,10 +24,10 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatestplus.mockito.MockitoSugar
-import pages._
+import pages.*
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HttpResponse
 import utils.print.DeceasedSettlorPrintHelper
 import views.html.CheckDetailsView
@@ -83,7 +83,7 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
         view(
           answerSection,
           name.displayName
-        )(request, messages).toString
+        )(using request, messages).toString
 
       application.stop()
     }
@@ -117,12 +117,14 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
       val existingDeceased =
         DeceasedSettlor(Name("Fred", None, "Wilson"), None, Some(LocalDate.of(2010, 10, 10)), None, Some(false), None)
 
-      when(mockEstatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(Some(existingDeceased)))
-      when(mockEstatesConnector.setDeceased(any())(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesConnector.resetTaxLiability()(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.setTaskComplete()(any(), any()))
+      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(Some(existingDeceased)))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.resetTaxLiabilityTask()(any(), any()))
+      when(mockEstatesConnector.resetTaxLiability()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.resetTaxLiabilityTask()(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
 
       val request = FakeRequest(POST, submitRoute)
@@ -147,9 +149,10 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
           .overrides(bind[EstatesStoreConnector].toInstance(mockEstatesStoreConnector))
           .build()
 
-      when(mockEstatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(None))
-      when(mockEstatesConnector.setDeceased(any())(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.setTaskComplete()(any(), any()))
+      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(None))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
 
       val request = FakeRequest(POST, submitRoute)

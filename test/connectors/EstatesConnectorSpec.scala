@@ -17,12 +17,12 @@
 package connectors
 
 import base.SpecBase
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import models.{DeceasedSettlor, Name, NationalInsuranceNumber}
 import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import play.api.Application
 import play.api.libs.json.Json
-import play.api.test.Helpers.{CONTENT_TYPE, _}
+import play.api.test.Helpers.{CONTENT_TYPE, *}
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.WireMockHelper
 
@@ -42,7 +42,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
   private val requestBody = Json.toJson(deceased)
 
-  implicit private lazy val hc: HeaderCarrier = HeaderCarrier()
+  private given hc: HeaderCarrier = HeaderCarrier()
 
   "estates connector" must {
 
@@ -50,7 +50,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 
@@ -86,7 +86,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 
@@ -110,7 +110,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 
@@ -134,7 +134,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 
@@ -167,7 +167,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 
@@ -189,7 +189,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
 
       val application: Application = createApplication
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesConnector]
 

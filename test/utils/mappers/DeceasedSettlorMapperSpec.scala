@@ -18,7 +18,7 @@ package utils.mappers
 
 import base.SpecBase
 import models.{Name, NationalInsuranceNumber, NonUkAddress, UkAddress}
-import pages._
+import pages.*
 
 import java.time.LocalDate
 

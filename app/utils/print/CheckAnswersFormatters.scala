@@ -29,10 +29,10 @@ import javax.inject.Inject
 
 class CheckAnswersFormatters @Inject() (languageUtils: LanguageUtils, countryOptions: CountryOptions) {
 
-  def formatDate(date: LocalDate)(implicit messages: Messages): Html =
+  def formatDate(date: LocalDate)(using messages: Messages): Html =
     escape(languageUtils.Dates.formatDate(date))
 
-  def yesOrNo(answer: Boolean)(implicit messages: Messages): Html =
+  def yesOrNo(answer: Boolean)(using messages: Messages): Html =
     if (answer) {
       escape(messages("site.yes"))
     } else {
@@ -41,7 +41,7 @@ class CheckAnswersFormatters @Inject() (languageUtils: LanguageUtils, countryOpt
 
   def formatNino(nino: String): Html = escape(Nino(nino).formatted)
 
-  def formatAddress(address: Address)(implicit messages: Messages): Html =
+  def formatAddress(address: Address)(using messages: Messages): Html =
     address match {
       case a: UkAddress    => formatUkAddress(a)
       case a: NonUkAddress => formatNonUkAddress(a)
@@ -60,7 +60,7 @@ class CheckAnswersFormatters @Inject() (languageUtils: LanguageUtils, countryOpt
     breakLines(lines)
   }
 
-  private def formatNonUkAddress(address: NonUkAddress)(implicit messages: Messages): Html = {
+  private def formatNonUkAddress(address: NonUkAddress)(using messages: Messages): Html = {
     val lines =
       Seq(
         Some(escape(address.line1)),
@@ -72,7 +72,7 @@ class CheckAnswersFormatters @Inject() (languageUtils: LanguageUtils, countryOpt
     breakLines(lines)
   }
 
-  private def country(code: String)(implicit messages: Messages): Html =
+  private def country(code: String)(using messages: Messages): Html =
     escape(countryOptions.options().find(_.value.equals(code)).map(_.label).getOrElse(""))
 
   private def breakLines(lines: Seq[Html]): Html =

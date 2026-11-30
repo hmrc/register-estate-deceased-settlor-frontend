@@ -18,12 +18,12 @@ package controllers
 
 import config.{ErrorHandler, FrontendAppConfig}
 import connectors.{EstatesConnector, EstatesStoreConnector}
-import controllers.actions._
+import controllers.actions.*
 import javax.inject.Inject
 import models.{DeceasedSettlor, UserAnswers}
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc._
+import play.api.mvc.*
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.Session
@@ -45,10 +45,10 @@ class CheckDetailsController @Inject() (
   printHelper: DeceasedSettlorPrintHelper,
   mapper: DeceasedSettlorMapper,
   errorHandler: ErrorHandler
-)(implicit val ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport with Logging {
 
-  private def render(userAnswers: UserAnswers, name: String)(implicit request: Request[AnyContent]): Result = {
+  private def render(userAnswers: UserAnswers, name: String)(using request: Request[AnyContent]): Result = {
     val section: AnswerSection = printHelper(userAnswers, name)
     Ok(
       view(
@@ -58,11 +58,13 @@ class CheckDetailsController @Inject() (
     )
   }
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithName.async { implicit request =>
+  def onPageLoad(): Action[AnyContent] = actions.authWithName.async { request =>
+    given request.type = request
     Future.successful(render(request.userAnswers, request.name))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithData.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithData.async { request =>
+    given request.type = request
     mapper(request.userAnswers.data) match {
       case Some(deceasedSettlor) =>
         estatesConnector.getDeceased() flatMap {
@@ -89,7 +91,7 @@ class CheckDetailsController @Inject() (
     }
   }
 
-  private def sendDeceased(deceasedSettlor: DeceasedSettlor)(implicit hc: HeaderCarrier): Future[Result] = for {
+  private def sendDeceased(deceasedSettlor: DeceasedSettlor)(using hc: HeaderCarrier): Future[Result] = for {
     _ <- estatesConnector.setDeceased(deceasedSettlor)
     _ <- estatesStoreConnector.setTaskComplete()
   } yield Redirect(appConfig.registrationProgressUrl)

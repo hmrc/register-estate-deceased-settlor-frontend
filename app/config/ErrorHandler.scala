@@ -26,11 +26,13 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class ErrorHandler @Inject() (override val messagesApi: MessagesApi, view: ErrorTemplate)(implicit
-  val ec: ExecutionContext
+class ErrorHandler @Inject() (override val messagesApi: MessagesApi, view: ErrorTemplate)(using
+  executionContext: ExecutionContext
 ) extends FrontendErrorHandler {
 
-  override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(implicit
+  implicit override protected val ec: ExecutionContext = executionContext
+
+  override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(using
     request: RequestHeader
   ): Future[Html] =
     Future.successful(view(pageTitle, heading, message))

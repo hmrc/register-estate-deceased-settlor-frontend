@@ -16,7 +16,7 @@
 
 package controllers
 
-import controllers.actions._
+import controllers.actions.*
 import forms.NationalInsuranceNumberFormProvider
 import javax.inject.Inject
 import models.NormalMode
@@ -38,13 +38,14 @@ class NationalInsuranceNumberController @Inject() (
   formProvider: NationalInsuranceNumberFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: NationalInsuranceNumberView
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   private val form = formProvider.withPrefix("deceasedSettlor.nationalInsuranceNumber")
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithName { implicit request =>
-    val preparedForm = request.userAnswers.get(NationalInsuranceNumberPage) match {
+  def onPageLoad(): Action[AnyContent] = actions.authWithName { request =>
+    given request.type = request
+    val preparedForm   = request.userAnswers.get(NationalInsuranceNumberPage) match {
       case None        => form
       case Some(value) => form.fill(value)
     }
@@ -52,7 +53,8 @@ class NationalInsuranceNumberController @Inject() (
     Ok(view(preparedForm, request.name))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithName.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithName.async { request =>
+    given request.type = request
     form
       .bindFromRequest()
       .fold(

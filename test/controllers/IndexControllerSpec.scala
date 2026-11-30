@@ -22,10 +22,10 @@ import models.{DeceasedSettlor, Name, NationalInsuranceNumber, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{times, verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages._
+import pages.*
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 
 import java.time.LocalDate
 import scala.concurrent.Future
@@ -36,7 +36,7 @@ class IndexControllerSpec extends SpecBase with MockitoSugar {
 
     "return redirect to name controller if no existing deceased data" in {
       val estatesConnector = mock[EstatesConnector]
-      when(estatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(None))
+      when(estatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(None))
 
       val application = applicationBuilder(userAnswers = None)
         .overrides(bind[EstatesConnector].toInstance(estatesConnector))
@@ -73,7 +73,7 @@ class IndexControllerSpec extends SpecBase with MockitoSugar {
     )
 
     val estatesConnector = mock[EstatesConnector]
-    when(estatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(Some(deceased)))
+    when(estatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(Some(deceased)))
 
     val application = applicationBuilder(userAnswers = None)
       .overrides(bind[EstatesConnector].toInstance(estatesConnector))

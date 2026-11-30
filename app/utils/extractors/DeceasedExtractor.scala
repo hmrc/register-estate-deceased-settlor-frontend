@@ -18,8 +18,8 @@ package utils.extractors
 
 import java.time.LocalDate
 
-import models._
-import pages._
+import models.*
+import pages.*
 
 import scala.util.Try
 

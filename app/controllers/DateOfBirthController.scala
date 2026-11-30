@@ -42,14 +42,15 @@ class DateOfBirthController @Inject() (
   formProvider: DateOfBirthFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: DateOfBirthView
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   private def form(maxDate: (LocalDate, String)): Form[LocalDate] =
     formProvider.withConfig("deceasedSettlor.dateOfBirth", maxDate)
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithName { implicit request: NameRequest[AnyContent] =>
-    val preparedForm = request.userAnswers.get(DateOfBirthPage) match {
+  def onPageLoad(): Action[AnyContent] = actions.authWithName { (request: NameRequest[AnyContent]) =>
+    given request.type = request
+    val preparedForm   = request.userAnswers.get(DateOfBirthPage) match {
       case None        => form(maxDate)
       case Some(value) => form(maxDate).fill(value)
     }
@@ -57,7 +58,8 @@ class DateOfBirthController @Inject() (
     Ok(view(preparedForm, request.name))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithName.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithName.async { request =>
+    given request.type = request
     form(maxDate)
       .bindFromRequest()
       .fold(
@@ -70,7 +72,7 @@ class DateOfBirthController @Inject() (
       )
   }
 
-  private def maxDate(implicit request: NameRequest[AnyContent]): (LocalDate, String) =
+  private def maxDate(using request: NameRequest[AnyContent]): (LocalDate, String) =
     request.userAnswers.get(DateOfDeathPage) match {
       case Some(dateOfDeath) =>
         (dateOfDeath, "afterDateOfDeath")

@@ -38,13 +38,14 @@ class DateOfDeathController @Inject() (
   formProvider: DateOfDeathFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: DateOfDeathView
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   private def form = formProvider.withConfig("deceasedSettlor.dateOfDeath")
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithName.apply { implicit request =>
-    val preparedForm = request.userAnswers.get(DateOfDeathPage) match {
+  def onPageLoad(): Action[AnyContent] = actions.authWithName.apply { request =>
+    given request.type = request
+    val preparedForm   = request.userAnswers.get(DateOfDeathPage) match {
       case None        => form
       case Some(value) => form.fill(value)
     }
@@ -52,7 +53,8 @@ class DateOfDeathController @Inject() (
     Ok(view(preparedForm, request.name))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithName.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithName.async { request =>
+    given request.type = request
     form
       .bindFromRequest()
       .fold(

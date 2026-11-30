@@ -16,12 +16,12 @@
 
 package forms
 
-import forms.helpers.WhitespaceHelper._
+import forms.helpers.WhitespaceHelper.*
 import forms.mappings.Mappings
 
 import javax.inject.Inject
 import models.UkAddress
-import play.api.data.Forms._
+import play.api.data.Forms.*
 import play.api.data.Form
 
 class UkAddressFormProvider @Inject() extends Mappings {
@@ -75,7 +75,7 @@ class UkAddressFormProvider @Inject() extends Mappings {
               regexp(Validation.postcodeRegex, "ukAddress.error.postcode.invalidCharacters")
             )
           )
-    )(UkAddress.apply)(UkAddress.unapply)
+    )(UkAddress.apply)(address => Some((address.line1, address.line2, address.line3, address.line4, address.postcode)))
   )
 
 }

@@ -17,9 +17,9 @@
 package utils.mappers
 
 import models.{Address, DeceasedSettlor, Name, NationalInsuranceNumber, NonUkAddress, UkAddress}
-import pages._
+import pages.*
 import play.api.Logging
-import play.api.libs.functional.syntax._
+import play.api.libs.functional.syntax.*
 import play.api.libs.json.{JsError, JsObject, JsSuccess, Reads}
 
 import java.time.LocalDate
@@ -64,8 +64,8 @@ class DeceasedSettlorMapper extends Logging {
 
   private def readUkOrNonUkAddress: Reads[Option[Address]] =
     LivedInTheUkYesNoPage.path.read[Boolean].flatMap[Option[Address]] {
-      case true  => UkAddressPage.path.read[UkAddress].map(Some(_))
-      case false => NonUkAddressPage.path.read[NonUkAddress].map(Some(_))
+      case true  => UkAddressPage.path.read[UkAddress].map(Some.apply)
+      case false => NonUkAddressPage.path.read[NonUkAddress].map(Some.apply)
     }
 
 }

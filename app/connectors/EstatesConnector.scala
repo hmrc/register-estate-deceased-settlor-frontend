@@ -21,7 +21,8 @@ import config.FrontendAppConfig
 import javax.inject.Inject
 import models.DeceasedSettlor
 import play.api.libs.json.{JsSuccess, JsValue, Json}
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
 import uk.gov.hmrc.http.client.HttpClientV2
 
@@ -31,7 +32,7 @@ class EstatesConnector @Inject() (http: HttpClientV2, config: FrontendAppConfig)
 
   private lazy val deceasedUrl = s"${config.estatesUrl}/estates/deceased"
 
-  def getDeceased()(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Option[DeceasedSettlor]] =
+  def getDeceased()(using hc: HeaderCarrier, ec: ExecutionContext): Future[Option[DeceasedSettlor]] =
     http
       .get(url"$deceasedUrl")
       .execute[JsValue]
@@ -44,7 +45,7 @@ class EstatesConnector @Inject() (http: HttpClientV2, config: FrontendAppConfig)
 
   def setDeceased(
     deceasedSettlor: DeceasedSettlor
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
+  )(using hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
     http
       .post(url"$deceasedUrl")
       .withBody(Json.toJson(deceasedSettlor))
@@ -52,7 +53,7 @@ class EstatesConnector @Inject() (http: HttpClientV2, config: FrontendAppConfig)
 
   private lazy val resetTaxLiabilityUrl = s"${config.estatesUrl}/estates/reset-tax-liability"
 
-  def resetTaxLiability()(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
+  def resetTaxLiability()(using hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
     http
       .post(url"$resetTaxLiabilityUrl")
       .execute[HttpResponse]

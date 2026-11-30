@@ -18,13 +18,13 @@ package utils.print
 
 import com.google.inject.Inject
 import models.UserAnswers
-import pages._
+import pages.*
 import play.api.i18n.Messages
 import viewmodels.AnswerSection
 
 class DeceasedSettlorPrintHelper @Inject() (answerRowConverter: AnswerRowConverter) {
 
-  def apply(userAnswers: UserAnswers, settlorName: String)(implicit messages: Messages): AnswerSection = {
+  def apply(userAnswers: UserAnswers, settlorName: String)(using messages: Messages): AnswerSection = {
 
     val bound = answerRowConverter.bind(userAnswers, settlorName)
 

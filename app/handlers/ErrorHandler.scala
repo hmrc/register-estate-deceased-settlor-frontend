@@ -32,7 +32,7 @@ class ErrorHandler @Inject() (
 )(using executionContext: ExecutionContext)
     extends FrontendErrorHandler with I18nSupport {
 
-  implicit override protected val ec: ExecutionContext = executionContext
+  override protected val ec: ExecutionContext = executionContext
 
   override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(using
     request: RequestHeader

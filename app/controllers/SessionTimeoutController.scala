@@ -32,7 +32,6 @@ class SessionTimeoutController @Inject() (
 ) extends FrontendController(mcc) {
 
   val keepAlive: Action[AnyContent] = Action.async { request =>
-    given request.type = request
     Future.successful(Ok.withSession(request.session))
   }
 

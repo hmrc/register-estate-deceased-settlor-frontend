@@ -86,6 +86,34 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
     }
   }
 
+  "inRange" must {
+
+    "return Valid when the number is within the range" in {
+      val result = inRange(1, 3, "error.range").apply(2)
+      result mustEqual Valid
+    }
+
+    "return Valid when the number is equal to the minimum" in {
+      val result = inRange(1, 3, "error.range").apply(1)
+      result mustEqual Valid
+    }
+
+    "return Valid when the number is equal to the maximum" in {
+      val result = inRange(1, 3, "error.range").apply(3)
+      result mustEqual Valid
+    }
+
+    "return Invalid when the number is below the minimum" in {
+      val result = inRange(1, 3, "error.range").apply(0)
+      result mustEqual Invalid("error.range", 1, 3)
+    }
+
+    "return Invalid when the number is above the maximum" in {
+      val result = inRange(1, 3, "error.range").apply(4)
+      result mustEqual Invalid("error.range", 1, 3)
+    }
+  }
+
   "regexp" must {
 
     "return Valid for an input that matches the expression" in {
@@ -119,6 +147,24 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
     "return Invalid for a string longer than the allowed length" in {
       val result = maxLength(10, "error.length")("a" * 11)
       result mustEqual Invalid("error.length", 10)
+    }
+  }
+
+  "minLength" must {
+
+    "return Valid for a string longer than the minimum length" in {
+      val result = minLength(3, "error.minLength")("abcd")
+      result mustEqual Valid
+    }
+
+    "return Valid for a string equal to the minimum length" in {
+      val result = minLength(3, "error.minLength")("abc")
+      result mustEqual Valid
+    }
+
+    "return Invalid for a string shorter than the minimum length" in {
+      val result = minLength(3, "error.minLength")("ab")
+      result mustEqual Invalid("error.minLength", 3)
     }
   }
 
@@ -181,6 +227,45 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
         val result = minDate(min, "error.past", "foo")(date)
         result mustEqual Invalid("error.past", "foo")
       }
+    }
+  }
+
+  "nonEmptySet" must {
+
+    "return Valid for a non-empty set" in {
+      val result = nonEmptySet("error.required").apply(Set("value"))
+      result mustEqual Valid
+    }
+
+    "return Invalid for an empty set" in {
+      val result = nonEmptySet("error.required").apply(Set.empty[String])
+      result mustEqual Invalid("error.required")
+    }
+  }
+
+  "nonEmptyString" must {
+
+    "return Valid for a non-empty trimmed string" in {
+      val result = nonEmptyString("name", "error.required").apply("  value  ")
+      result mustEqual Valid
+    }
+
+    "return Invalid for an empty trimmed string" in {
+      val result = nonEmptyString("name", "error.required").apply("   ")
+      result mustEqual Invalid("error.required", "name")
+    }
+  }
+
+  "isNinoValid" must {
+
+    "return Valid for a valid nino" in {
+      val result = isNinoValid("nino", "error.nino.invalid").apply("AA123456A")
+      result mustEqual Valid
+    }
+
+    "return Invalid for an invalid nino" in {
+      val result = isNinoValid("nino", "error.nino.invalid").apply("NOT-A-NINO")
+      result mustEqual Invalid("error.nino.invalid", "nino")
     }
   }
 

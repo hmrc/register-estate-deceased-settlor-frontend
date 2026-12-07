@@ -30,7 +30,7 @@ final case class UserAnswers(
 ) {
 
   def get[A](page: Gettable[A])(using rds: Reads[A]): Option[A] =
-    Reads.optionNoError(Reads.at(page.path)).reads(data).getOrElse(None)
+    Reads.optionNoError(Reads.at(page.path)(using rds)).reads(data).getOrElse(None)
 
   def set[A](page: Settable[A], value: A)(using writes: Writes[A]): Try[UserAnswers] = {
 
@@ -73,8 +73,8 @@ object UserAnswers {
     (
       (__ \ "_id").read[String] and
         (__ \ "data").read[JsObject] and
-        (__ \ "lastUpdated").read(MongoDateTimeFormats.localDateTimeRead)
-    )(UserAnswers.apply _)
+        (__ \ "lastUpdated").read(using MongoDateTimeFormats.localDateTimeRead)
+    )(UserAnswers.apply)
   }
 
   given writes: OWrites[UserAnswers] = {
@@ -84,7 +84,7 @@ object UserAnswers {
     (
       (__ \ "_id").write[String] and
         (__ \ "data").write[JsObject] and
-        (__ \ "lastUpdated").write(MongoDateTimeFormats.localDateTimeWrite)
+        (__ \ "lastUpdated").write(using MongoDateTimeFormats.localDateTimeWrite)
     )(userAnswers => (userAnswers.internalAuthId, userAnswers.data, userAnswers.lastUpdated))
   }
 

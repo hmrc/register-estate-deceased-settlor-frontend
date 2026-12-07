@@ -29,7 +29,6 @@ trait StringViewBehaviours extends QuestionViewBehaviours[String] {
     createView: Form[String] => HtmlFormat.Appendable,
     messageKeyPrefix: String,
     messageKeyParam: Option[String],
-    expectedFormAction: String,
     expectedHintKey: Option[String] = None
   ): Unit =
 

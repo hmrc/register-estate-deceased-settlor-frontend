@@ -47,7 +47,7 @@ package object models {
 
         case (first :: second :: rest, oldValue) =>
           Reads
-            .optionNoError(Reads.at[JsValue](JsPath(first :: Nil)))
+            .optionNoError(Reads.at[JsValue](JsPath(first :: Nil))(using summon[Reads[JsValue]]))
             .reads(oldValue)
             .flatMap { opt =>
               opt
@@ -126,7 +126,7 @@ package object models {
         case (first :: second :: rest, oldValue)                                       =>
 
           Reads
-            .optionNoError(Reads.at[JsValue](JsPath(first :: Nil)))
+            .optionNoError(Reads.at[JsValue](JsPath(first :: Nil))(using summon[Reads[JsValue]]))
             .reads(oldValue)
             .flatMap { (opt: Option[JsValue]) =>
               opt

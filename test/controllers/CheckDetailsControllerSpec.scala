@@ -149,7 +149,11 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
           .overrides(bind[EstatesStoreConnector].toInstance(mockEstatesStoreConnector))
           .build()
 
-      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(None))
+      val existingDeceased =
+        DeceasedSettlor(Name("First", Some("Middle"), "Last"), None, Some(LocalDate.of(2011, 10, 10)), None, None, None)
+
+      when(mockEstatesConnector.getDeceased()(using any(), any()))
+        .thenReturn(Future.successful(Some(existingDeceased)))
       when(mockEstatesConnector.setDeceased(any())(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
       when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
@@ -162,6 +166,46 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
       status(result) mustEqual SEE_OTHER
 
       redirectLocation(result).value mustEqual completedRoute
+
+      application.stop()
+    }
+
+    "redirect to the estates progress when no existing deceased settlor is found" in {
+
+      val mockEstatesConnector      = mock[EstatesConnector]
+      val mockEstatesStoreConnector = mock[EstatesStoreConnector]
+
+      val application =
+        applicationBuilder(userAnswers = Some(goodAnswers))
+          .overrides(bind[EstatesConnector].toInstance(mockEstatesConnector))
+          .overrides(bind[EstatesStoreConnector].toInstance(mockEstatesStoreConnector))
+          .build()
+
+      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(None))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+
+      val request = FakeRequest(POST, submitRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual completedRoute
+
+      application.stop()
+    }
+
+    "return INTERNAL_SERVER_ERROR when deceased settlor details cannot be generated" in {
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      val request = FakeRequest(POST, submitRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual INTERNAL_SERVER_ERROR
 
       application.stop()
     }

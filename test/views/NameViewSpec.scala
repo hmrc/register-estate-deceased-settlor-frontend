@@ -48,7 +48,6 @@ class NameViewSpec extends QuestionViewBehaviours[Name] {
         applyView,
         messageKeyPrefix,
         None,
-        "",
         "firstName",
         "middleName",
         "lastName"

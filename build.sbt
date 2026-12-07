@@ -24,7 +24,8 @@ lazy val root = Project("register-estate-deceased-settlor-frontend", file("."))
     scalacOptions ++= Seq(
       "-feature",
       "-Wconf:src=routes/.*:s",
-      "-Wconf:cat=unused-imports&src=views/.*:s"
+      "-Wconf:msg=unused import&src=html/.*:s",
+      "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s"
     ),
     Test / javaOptions ++= Seq("-Dconfig.resource=test.application.conf"),
     libraryDependencies ++= AppDependencies()

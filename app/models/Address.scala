@@ -31,7 +31,7 @@ object UkAddress {
       (__ \ Symbol("line2")).read[String] and
       (__ \ Symbol("line3")).readNullable[String] and
       (__ \ Symbol("line4")).readNullable[String] and
-      (__ \ Symbol("postCode")).read[String]).apply(UkAddress.apply _)
+      (__ \ Symbol("postCode")).read[String]).apply(UkAddress.apply)
 
   given writes: Writes[UkAddress] =
     ((__ \ Symbol("line1")).write[String] and
@@ -62,12 +62,12 @@ object NonUkAddress {
 object Address {
 
   given reads: Reads[Address] =
-    __.read[UkAddress](UkAddress.reads).widen[Address] orElse
-      __.read[NonUkAddress](NonUkAddress.format).widen[Address]
+    __.read[UkAddress](using UkAddress.reads).widen[Address] orElse
+      __.read[NonUkAddress](using NonUkAddress.format).widen[Address]
 
   given writes: Writes[Address] = Writes {
-    case a: UkAddress    => Json.toJson(a)(UkAddress.writes)
-    case a: NonUkAddress => Json.toJson(a)(NonUkAddress.format)
+    case a: UkAddress    => Json.toJson(a)(using UkAddress.writes)
+    case a: NonUkAddress => Json.toJson(a)(using NonUkAddress.format)
   }
 
 }

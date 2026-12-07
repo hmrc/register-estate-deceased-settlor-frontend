@@ -30,7 +30,7 @@ class ErrorHandler @Inject() (override val messagesApi: MessagesApi, view: Error
   executionContext: ExecutionContext
 ) extends FrontendErrorHandler {
 
-  implicit override protected val ec: ExecutionContext = executionContext
+  override protected val ec: ExecutionContext = executionContext
 
   override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(using
     request: RequestHeader

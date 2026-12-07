@@ -42,6 +42,20 @@ class SessionExpiredControllerSpec extends SpecBase {
 
       application.stop()
     }
+
+    "redirect to the login URL for a POST" in {
+
+      val application = applicationBuilder(userAnswers = None).build()
+
+      val request = FakeRequest(POST, routes.SessionExpiredController.onSubmit.url)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual application.injector.instanceOf[config.FrontendAppConfig].loginUrl
+
+      application.stop()
+    }
   }
 
 }

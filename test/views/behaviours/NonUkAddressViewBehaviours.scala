@@ -32,7 +32,6 @@ trait NonUkAddressViewBehaviours extends ViewBehaviours {
   def nonUkAddressPage(
     createView: Form[NonUkAddress] => HtmlFormat.Appendable,
     titleMessagePrefix: Option[String],
-    expectedFormAction: String,
     args: String*
   ): Unit = {
 
@@ -67,7 +66,7 @@ trait NonUkAddressViewBehaviours extends ViewBehaviours {
             doc,
             "title",
             ViewUtils.breadcrumbTitle(
-              s"""${messages("error.browser.title.prefix")} ${messages(s"$titlePrefix.title", args: _*)}"""
+              s"""${messages("error.browser.title.prefix")} ${messages(s"$titlePrefix.title", args*)}"""
             )
           )
         }

@@ -35,9 +35,9 @@ class DeceasedSettlorMapper extends Logging {
           readNationalInsuranceNumber and
           AddressYesNoPage.path.readNullable[Boolean] and
           readAddress
-      )(DeceasedSettlor.apply _)
+      )(DeceasedSettlor.apply)
 
-    answersData.validate[DeceasedSettlor](readFromUserAnswers) match {
+    answersData.validate[DeceasedSettlor](using readFromUserAnswers) match {
       case JsSuccess(value, _) =>
         Some(value)
       case JsError(errors)     =>

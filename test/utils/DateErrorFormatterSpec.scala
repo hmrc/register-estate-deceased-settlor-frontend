@@ -45,6 +45,15 @@ class DateErrorFormatterSpec extends SpecBase {
 
         result mustEqual Seq("diwrnod", "mis", "blwyddyn")
       }
+
+      "convert a non-date arg to a string" in {
+
+        val messages: MessagesImpl = MessagesImpl(Lang("en"), messagesApi)
+
+        val result = DateErrorFormatter.formatArgs(Seq(123, true))(using messages)
+
+        result mustEqual Seq("123", "true")
+      }
     }
 
     "addErrorClass" when {

@@ -214,7 +214,7 @@ class EstatesConnectorSpec extends SpecBase with ScalaFutures with IntegrationPa
         Seq(
           "microservice.services.estates.port" -> server.port(),
           "auditing.enabled"                   -> false
-        ): _*
+        )*
       )
       .build()
     application

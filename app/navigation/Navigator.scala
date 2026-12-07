@@ -26,8 +26,10 @@ import models.*
 @Singleton
 class Navigator @Inject() () {
 
-  def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
+  def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call = {
+    val _ = mode
     navRoute(page)(userAnswers)
+  }
 
   private val defaultRoute: PartialFunction[Page, UserAnswers => Call] = { case _ =>
     _ => routes.IndexController.onPageLoad

@@ -26,11 +26,11 @@ class SectionFormatterSpec extends SpecBase {
 
     "throw NotImplementedError for a RepeaterAnswerSection" in {
       val section = RepeaterAnswerSection(
-        headingKey = "heading",
-        relevanceRow = AnswerRow("relevance", Html("answer"), None),
-        rows = Seq.empty,
-        addLinkKey = "add",
-        addLinkUrl = "/add"
+        headingKey    = "heading",
+        relevanceRow  = AnswerRow("relevance", Html("answer"), None),
+        rows          = Seq.empty,
+        addLinkKey    = "add",
+        addLinkUrl    = "/add"
       )
 
       val error = intercept[NotImplementedError] {
@@ -43,7 +43,7 @@ class SectionFormatterSpec extends SpecBase {
     "format an AnswerSection" in {
       val section = AnswerSection(
         headingKey = None,
-        rows = Seq(AnswerRow("answer.label", Html("Answer"), Some("/change")))
+        rows       = Seq(AnswerRow("answer.label", Html("Answer"), Some("/change")))
       )
 
       val result = SectionFormatter.formatSections(Seq(section))(using messages)

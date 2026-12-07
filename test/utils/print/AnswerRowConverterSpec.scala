@@ -31,7 +31,7 @@ class AnswerRowConverterSpec extends SpecBase {
         .value
 
       val converter = injector.instanceOf[AnswerRowConverter]
-      val result = converter
+      val result    = converter
         .bind(answers, "First Middle Last")
         .stringQuestion(
           NationalInsuranceNumberPage,
@@ -49,7 +49,7 @@ class AnswerRowConverterSpec extends SpecBase {
 
     "return None when the string question is missing" in {
       val converter = injector.instanceOf[AnswerRowConverter]
-      val result = converter
+      val result    = converter
         .bind(emptyUserAnswers, "First Middle Last")
         .stringQuestion(
           NationalInsuranceNumberPage,

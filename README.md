@@ -1,6 +1,6 @@
 # Register estate deceased settlor
 
-Thi service is responsible collecting information about the deceased settlor for the estate that is being registered.
+This service is responsible collecting information about the deceased settlor for the estate that is being registered.
 
 To run locally using the micro-service provided by the service manager:
 

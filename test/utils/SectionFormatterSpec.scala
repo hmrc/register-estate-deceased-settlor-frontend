@@ -48,7 +48,7 @@ class SectionFormatterSpec extends SpecBase {
 
       val result = SectionFormatter.formatSections(Seq(section))(using messages)
 
-      result must have size 1
+      result                                       must have size 1
       result.head.actions.value.items.head.href mustEqual "/change"
       result.head.actions.value.items.head.classes must include("change-link-0")
     }

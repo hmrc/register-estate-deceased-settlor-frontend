@@ -38,13 +38,14 @@ class NameController @Inject() (
   sessionRepository: SessionRepository,
   view: NameView,
   navigator: Navigator
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   private val form = formProvider.withPrefix("deceasedSettlor.name")
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithData { implicit request =>
-    val preparedForm = request.userAnswers.get(NamePage) match {
+  def onPageLoad(): Action[AnyContent] = actions.authWithData { request =>
+    given request.type = request
+    val preparedForm   = request.userAnswers.get(NamePage) match {
       case None        => form
       case Some(value) => form.fill(value)
     }
@@ -52,11 +53,12 @@ class NameController @Inject() (
     Ok(view(preparedForm))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithData.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithData.async { request =>
+    given request.type = request
     form
       .bindFromRequest()
       .fold(
-        (formWithErrors: Form[_]) => Future.successful(BadRequest(view(formWithErrors))),
+        (formWithErrors: Form[?]) => Future.successful(BadRequest(view(formWithErrors))),
         value =>
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(NamePage, value))

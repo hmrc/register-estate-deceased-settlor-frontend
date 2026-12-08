@@ -25,7 +25,7 @@ import pages.{DateOfDeathPage, NamePage}
 import play.api.inject.bind
 import play.api.mvc.{AnyContentAsEmpty, AnyContentAsFormUrlEncoded, Call}
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import views.html.DateOfDeathView
 
 import java.time.LocalDate
@@ -69,7 +69,7 @@ class DateOfDeathControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(form, name.displayName)(getGETRequest, messages).toString
+        view(form, name.displayName)(using getGETRequest, messages).toString
 
       application.stop()
     }
@@ -93,7 +93,7 @@ class DateOfDeathControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(form.fill(validAnswer), name.displayName)(getGETRequest, messages).toString
+        view(form.fill(validAnswer), name.displayName)(using getGETRequest, messages).toString
 
       application.stop()
     }
@@ -138,7 +138,7 @@ class DateOfDeathControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual BAD_REQUEST
 
       contentAsString(result) mustEqual
-        view(boundForm, name.displayName)(getGETRequest, messages).toString
+        view(boundForm, name.displayName)(using getGETRequest, messages).toString
 
       application.stop()
     }

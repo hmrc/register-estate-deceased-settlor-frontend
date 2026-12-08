@@ -16,7 +16,6 @@
 
 package views
 
-import controllers.routes
 import forms.NonUkAddressFormProvider
 import models.{Name, NonUkAddress}
 import play.api.data.Form
@@ -39,8 +38,8 @@ class NonUkAddressViewSpec extends NonUkAddressViewBehaviours {
 
     val countryOptions: Seq[InputOption] = app.injector.instanceOf[CountryOptionsNonUK].options()
 
-    def applyView(form: Form[_]): HtmlFormat.Appendable =
-      view.apply(form, countryOptions, name.displayName)(fakeRequest, messages)
+    def applyView(form: Form[?]): HtmlFormat.Appendable =
+      view.apply(form, countryOptions, name.displayName)(using fakeRequest, messages)
 
     behave like dynamicTitlePage(applyView(form), messageKeyPrefix, name.displayName)
 
@@ -49,7 +48,6 @@ class NonUkAddressViewSpec extends NonUkAddressViewBehaviours {
     behave like nonUkAddressPage(
       applyView,
       Some(messageKeyPrefix),
-      routes.NonUkAddressController.onSubmit().url,
       name.displayName
     )
 

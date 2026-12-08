@@ -17,6 +17,7 @@
 package views
 
 import controllers.routes
+
 import forms.UkAddressFormProvider
 import models.{Name, UkAddress}
 import play.api.data.Form
@@ -35,8 +36,8 @@ class UkAddressViewSpec extends UkAddressViewBehaviours {
 
     val view = viewFor[UkAddressView](Some(emptyUserAnswers))
 
-    def applyView(form: Form[_]): HtmlFormat.Appendable =
-      view.apply(form, name.displayName)(fakeRequest, messages)
+    def applyView(form: Form[?]): HtmlFormat.Appendable =
+      view.apply(form, name.displayName)(using fakeRequest, messages)
 
     behave like dynamicTitlePage(applyView(form), messageKeyPrefix, name.displayName)
 

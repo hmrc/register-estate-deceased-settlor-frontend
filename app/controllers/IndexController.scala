@@ -34,10 +34,11 @@ class IndexController @Inject() (
   repository: SessionRepository,
   estatesConnector: EstatesConnector,
   deceasedExtractor: DeceasedExtractor
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = actions.authWithSession.async { implicit request =>
+  def onPageLoad: Action[AnyContent] = actions.authWithSession.async { request =>
+    given request.type           = request
     val userAnswers: UserAnswers = UserAnswers(request.internalId)
 
     estatesConnector.getDeceased() flatMap {

@@ -14,7 +14,7 @@
  * limitations under the License.
  *@
 
-@import controllers.routes._
+@import controllers.routes.*
 @import config.FrontendAppConfig
 @import views.html.components.{ErrorSummary, InputText, SubmitButton, Link}
 
@@ -28,14 +28,14 @@
     link: Link
 )
 
-@(form: Form[_], name: String)(implicit request: RequestHeader, messages: Messages)
+@(form: Form[?], name: String)(using request: RequestHeader, messages: Messages)
 
 @main_template(
     title = s"${errorPrefix(form)}${messages("deceasedSettlor.nationalInsuranceNumber.title")}",
     showBackLink = true
 ) {
 
-    @formHelper(action = NationalInsuranceNumberController.onSubmit(), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.routes.NationalInsuranceNumberController.onSubmit(), Symbol("autoComplete") -> "off") {
 
         @errorSummary(form.errors)
 

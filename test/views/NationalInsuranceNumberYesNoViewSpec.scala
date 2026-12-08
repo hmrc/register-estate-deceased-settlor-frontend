@@ -22,7 +22,6 @@ import play.api.data.Form
 import play.twirl.api.HtmlFormat
 import views.behaviours.YesNoViewBehaviours
 import views.html.NationalInsuranceNumberYesNoView
-import controllers.routes
 
 class NationalInsuranceNumberYesNoViewSpec extends YesNoViewBehaviours {
 
@@ -35,8 +34,8 @@ class NationalInsuranceNumberYesNoViewSpec extends YesNoViewBehaviours {
 
     val view = viewFor[NationalInsuranceNumberYesNoView](Some(emptyUserAnswers))
 
-    def applyView(form: Form[_]): HtmlFormat.Appendable =
-      view.apply(form, name.displayName)(fakeRequest, messages)
+    def applyView(form: Form[?]): HtmlFormat.Appendable =
+      view.apply(form, name.displayName)(using fakeRequest, messages)
 
     behave like dynamicTitlePage(applyView(form), messageKeyPrefix, name.displayName)
 
@@ -46,8 +45,7 @@ class NationalInsuranceNumberYesNoViewSpec extends YesNoViewBehaviours {
       form,
       applyView,
       messageKeyPrefix,
-      Some(name.displayName),
-      routes.NationalInsuranceNumberYesNoController.onSubmit().url
+      Some(name.displayName)
     )
 
     behave like pageWithASubmitButton(applyView(form))

@@ -17,7 +17,7 @@
 package connectors
 
 import base.SpecBase
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import play.api.libs.json.Json
 import uk.gov.hmrc.http.HeaderCarrier
@@ -27,7 +27,7 @@ import scala.concurrent.ExecutionContext
 
 class EstatesStoreConnectorSpec extends SpecBase with ScalaFutures with IntegrationPatience with WireMockHelper {
 
-  implicit lazy val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   "trusts store connector" must {
 
@@ -37,11 +37,11 @@ class EstatesStoreConnectorSpec extends SpecBase with ScalaFutures with Integrat
           Seq(
             "microservice.services.estates-store.port" -> server.port(),
             "auditing.enabled"                         -> false
-          ): _*
+          )*
         )
         .build()
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesStoreConnector]
 
@@ -67,11 +67,11 @@ class EstatesStoreConnectorSpec extends SpecBase with ScalaFutures with Integrat
           Seq(
             "microservice.services.estates-store.port" -> server.port(),
             "auditing.enabled"                         -> false
-          ): _*
+          )*
         )
         .build()
 
-      implicit def ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
+      given ec: ExecutionContext = application.injector.instanceOf[ExecutionContext]
 
       val connector = application.injector.instanceOf[EstatesStoreConnector]
 

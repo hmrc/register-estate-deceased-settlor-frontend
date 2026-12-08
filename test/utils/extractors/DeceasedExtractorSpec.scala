@@ -17,8 +17,8 @@
 package utils.extractors
 
 import base.SpecBase
-import models._
-import pages._
+import models.*
+import pages.*
 
 import java.time.LocalDate
 

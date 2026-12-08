@@ -20,10 +20,12 @@ import base.SpecBase
 import com.google.inject.Inject
 import controllers.routes
 import play.api.mvc.{Action, AnyContent, BodyParsers, Results}
-import play.api.test.Helpers._
-import uk.gov.hmrc.auth.core._
+import play.api.test.Helpers.*
+import uk.gov.hmrc.auth.core.*
 import uk.gov.hmrc.auth.core.authorise.Predicate
 import uk.gov.hmrc.auth.core.retrieve.Retrieval
+import uk.gov.hmrc.auth.core.retrieve.~
+import uk.gov.hmrc.http.UnauthorizedException
 import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -36,6 +38,48 @@ class AuthActionSpec extends SpecBase {
   }
 
   "Auth Action" when {
+
+    "the user is authenticated with an internal id and affinity group" must {
+
+      "allow the request to continue" in {
+
+        val application = applicationBuilder(userAnswers = None).build()
+
+        val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+
+        val authAction = new AuthenticatedIdentifierAction(
+          new FakeSuccessfulAuthConnector(
+            new ~(Some("internal-id"), Some(AffinityGroup.Organisation))
+          ),
+          frontendAppConfig,
+          bodyParsers
+        )
+        val controller = new Harness(authAction)
+        val result     = controller.onPageLoad()(fakeRequest)
+
+        status(result) mustBe OK
+      }
+    }
+
+    "the user is missing an internal id or affinity group" must {
+
+      "throw an unauthorized exception" in {
+
+        val application = applicationBuilder(userAnswers = None).build()
+
+        val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+
+        val authAction = new AuthenticatedIdentifierAction(
+          new FakeSuccessfulAuthConnector(new ~(None, None)),
+          frontendAppConfig,
+          bodyParsers
+        )
+        val controller = new Harness(authAction)
+        val result     = controller.onPageLoad()(fakeRequest)
+
+        result.failed.futureValue mustBe a[UnauthorizedException]
+      }
+    }
 
     "the user hasn't logged in" must {
 
@@ -194,10 +238,21 @@ class AuthActionSpec extends SpecBase {
 
 }
 
+class FakeSuccessfulAuthConnector @Inject() (retrievalToReturn: Any) extends AuthConnector {
+  val serviceUrl: String = ""
+
+  override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(using
+    hc: HeaderCarrier,
+    ec: ExecutionContext
+  ): Future[A] =
+    Future.successful(retrievalToReturn.asInstanceOf[A])
+
+}
+
 class FakeFailingAuthConnector @Inject() (exceptionToReturn: Throwable) extends AuthConnector {
   val serviceUrl: String = ""
 
-  override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(implicit
+  override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(using
     hc: HeaderCarrier,
     ec: ExecutionContext
   ): Future[A] =

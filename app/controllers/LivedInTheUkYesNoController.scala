@@ -16,7 +16,7 @@
 
 package controllers
 
-import controllers.actions._
+import controllers.actions.*
 import forms.YesNoFormProvider
 import javax.inject.Inject
 import models.NormalMode
@@ -38,13 +38,14 @@ class LivedInTheUkYesNoController @Inject() (
   formProvider: YesNoFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: LivedInTheUkYesNoView
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   private val form = formProvider.withPrefix("deceasedSettlor.livedInTheUkYesNo")
 
-  def onPageLoad(): Action[AnyContent] = actions.authWithName { implicit request =>
-    val preparedForm = request.userAnswers.get(LivedInTheUkYesNoPage) match {
+  def onPageLoad(): Action[AnyContent] = actions.authWithName { request =>
+    given request.type = request
+    val preparedForm   = request.userAnswers.get(LivedInTheUkYesNoPage) match {
       case None        => form
       case Some(value) => form.fill(value)
     }
@@ -52,7 +53,8 @@ class LivedInTheUkYesNoController @Inject() (
     Ok(view(preparedForm, request.name))
   }
 
-  def onSubmit(): Action[AnyContent] = actions.authWithName.async { implicit request =>
+  def onSubmit(): Action[AnyContent] = actions.authWithName.async { request =>
+    given request.type = request
     form
       .bindFromRequest()
       .fold(

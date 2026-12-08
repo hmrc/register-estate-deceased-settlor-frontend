@@ -18,7 +18,7 @@ package utils.print
 
 import base.SpecBase
 import models.{Name, NonUkAddress, UkAddress, UserAnswers}
-import pages._
+import pages.*
 import play.api.libs.json.Json
 import play.twirl.api.Html
 import viewmodels.{AnswerRow, AnswerSection}

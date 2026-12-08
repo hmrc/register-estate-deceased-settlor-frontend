@@ -24,10 +24,10 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatestplus.mockito.MockitoSugar
-import pages._
+import pages.*
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HttpResponse
 import utils.print.DeceasedSettlorPrintHelper
 import views.html.CheckDetailsView
@@ -83,7 +83,7 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
         view(
           answerSection,
           name.displayName
-        )(request, messages).toString
+        )(using request, messages).toString
 
       application.stop()
     }
@@ -117,12 +117,14 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
       val existingDeceased =
         DeceasedSettlor(Name("Fred", None, "Wilson"), None, Some(LocalDate.of(2010, 10, 10)), None, Some(false), None)
 
-      when(mockEstatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(Some(existingDeceased)))
-      when(mockEstatesConnector.setDeceased(any())(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesConnector.resetTaxLiability()(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.setTaskComplete()(any(), any()))
+      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(Some(existingDeceased)))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.resetTaxLiabilityTask()(any(), any()))
+      when(mockEstatesConnector.resetTaxLiability()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.resetTaxLiabilityTask()(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
 
       val request = FakeRequest(POST, submitRoute)
@@ -147,9 +149,14 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
           .overrides(bind[EstatesStoreConnector].toInstance(mockEstatesStoreConnector))
           .build()
 
-      when(mockEstatesConnector.getDeceased()(any(), any())).thenReturn(Future.successful(None))
-      when(mockEstatesConnector.setDeceased(any())(any(), any())).thenReturn(Future.successful(HttpResponse(OK, "")))
-      when(mockEstatesStoreConnector.setTaskComplete()(any(), any()))
+      val existingDeceased =
+        DeceasedSettlor(Name("First", Some("Middle"), "Last"), None, Some(LocalDate.of(2011, 10, 10)), None, None, None)
+
+      when(mockEstatesConnector.getDeceased()(using any(), any()))
+        .thenReturn(Future.successful(Some(existingDeceased)))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
         .thenReturn(Future.successful(HttpResponse(OK, "")))
 
       val request = FakeRequest(POST, submitRoute)
@@ -159,6 +166,46 @@ class CheckDetailsControllerSpec extends SpecBase with MockitoSugar with ScalaFu
       status(result) mustEqual SEE_OTHER
 
       redirectLocation(result).value mustEqual completedRoute
+
+      application.stop()
+    }
+
+    "redirect to the estates progress when no existing deceased settlor is found" in {
+
+      val mockEstatesConnector      = mock[EstatesConnector]
+      val mockEstatesStoreConnector = mock[EstatesStoreConnector]
+
+      val application =
+        applicationBuilder(userAnswers = Some(goodAnswers))
+          .overrides(bind[EstatesConnector].toInstance(mockEstatesConnector))
+          .overrides(bind[EstatesStoreConnector].toInstance(mockEstatesStoreConnector))
+          .build()
+
+      when(mockEstatesConnector.getDeceased()(using any(), any())).thenReturn(Future.successful(None))
+      when(mockEstatesConnector.setDeceased(any())(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+      when(mockEstatesStoreConnector.setTaskComplete()(using any(), any()))
+        .thenReturn(Future.successful(HttpResponse(OK, "")))
+
+      val request = FakeRequest(POST, submitRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual completedRoute
+
+      application.stop()
+    }
+
+    "return INTERNAL_SERVER_ERROR when deceased settlor details cannot be generated" in {
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+
+      val request = FakeRequest(POST, submitRoute)
+
+      val result = route(application, request).value
+
+      status(result) mustEqual INTERNAL_SERVER_ERROR
 
       application.stop()
     }

@@ -30,6 +30,6 @@ trait Mocked extends MockitoSugar {
   val mockPlaybackRepository: SessionRepository             = mock[SessionRepository]
   val userAnswerArgumentCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
 
-  when(mockPlaybackRepository.set(any())) thenReturn Future.successful(true)
+  when(mockPlaybackRepository.set(any())).thenReturn(Future.successful(true))
 
 }

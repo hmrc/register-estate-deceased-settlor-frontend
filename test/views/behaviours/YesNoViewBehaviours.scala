@@ -26,8 +26,7 @@ trait YesNoViewBehaviours extends QuestionViewBehaviours[Boolean] {
     form: Form[Boolean],
     createView: Form[Boolean] => HtmlFormat.Appendable,
     messageKeyPrefix: String,
-    messageKeyParam: Option[String],
-    expectedFormAction: String
+    messageKeyParam: Option[String]
   ): Unit =
 
     "behave like a page with a Yes/No question" when {
@@ -86,7 +85,7 @@ trait YesNoViewBehaviours extends QuestionViewBehaviours[Boolean] {
           val doc       = asDocument(createView(form.withError(error)))
           val errorSpan = doc.getElementsByClass("govuk-error-message").first
           errorSpan.text mustBe s"""${messages("site.error")} ${messages(errorMessage)}"""
-          doc.getElementsByTag("fieldset").first.attr("aria-describedby") contains errorSpan.attr("id")
+          doc.getElementsByTag("fieldset").first.attr("aria-describedby").contains(errorSpan.attr("id"))
         }
 
         "show an error prefix in the browser title" in {
